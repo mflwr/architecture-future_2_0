@@ -1,0 +1,51 @@
+flowchart LR
+%% Источники
+    subgraph Источники
+        A1[Клиники<br/>]
+        A2[ИИ-сервисы<br/>Python]
+        A3[Финтех-сервисы<br/>Golang/Java]
+        A4[Фармацевтика]
+        A5[Оборудование]
+    end
+
+%% Интеграция
+    subgraph Шина сообщений
+        K[Kafka / Pulsar]
+    end
+
+%% Домены
+    subgraph Домены
+        CUST[Клиентский]
+        CLIN[Клинический]
+        AI[ИИ-сервисы]
+        FIN[Финтех]
+        PHARM[Фармацевтика]
+        EQ[Оборудование]
+    end
+
+%% Аналитика
+    subgraph Аналитический
+        MART[Data Mart / Semantic Layer]
+        BI[Портал самообслуживания]
+    end
+
+%% Потоки
+    A1 -->|События EHR| K
+    A2 -->|Результаты ML| K
+    A3 -->|Транзакции| K
+    A4 -->|Лекарства / заказы| K
+    A5 -->|Теле­метрия| K
+    K --> CUST
+    K --> CLIN
+    K --> AI
+    K --> FIN
+    K --> PHARM
+    K --> EQ
+%% Выгрузка в аналитический
+    CUST -->|CDC / ETL| MART
+    FIN -->|CDC / ETL| MART
+    PHARM -->|CDC / ETL| MART
+    EQ -->|CDC / ETL| MART
+    AI -->|API / ETL| MART
+%% BI-слой
+    MART --> BI
